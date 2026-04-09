@@ -5,7 +5,6 @@ export const ProductCard = ({
   product,
   index,
   isFocused,
-  onSelect,
   onAddToCart,
   onGetNow,
   registerProductRef
@@ -20,12 +19,17 @@ export const ProductCard = ({
       isFocused ? 'focus-ring border-cyan-300/60' : 'border-white/10'
     }`}
   >
-    <div className={`mb-4 h-44 rounded-[1.5rem] bg-gradient-to-br ${product.accent} p-4`}>
-      <div className="flex h-full items-end rounded-[1.25rem] border border-white/20 bg-black/10 p-4">
-        <div>
-          <div className="text-xs uppercase tracking-[0.25em] text-white/80">{product.category}</div>
-          <div className="mt-2 font-display text-2xl font-semibold text-white">{product.name}</div>
-        </div>
+    <div className={`mb-4 h-44 overflow-hidden rounded-[1.5rem] bg-gradient-to-br ${product.accent} p-4`}>
+      <div className="flex h-full items-center justify-center rounded-[1.25rem] border border-white/20 bg-black/10 p-4">
+        {product.image ? (
+          <img src={product.image} alt={product.name} className="h-full w-full rounded-[1rem] object-cover" />
+        ) : (
+          <div className="flex h-full w-full flex-col items-center justify-center rounded-[1rem] border border-dashed border-white/25 bg-white/5 text-center">
+            <div className="text-xs uppercase tracking-[0.25em] text-white/70">{product.category}</div>
+            <div className="mt-3 font-display text-2xl font-semibold text-white">{product.name}</div>
+            <div className="mt-2 text-xs text-slate-200">Image placeholder</div>
+          </div>
+        )}
       </div>
     </div>
     <h3 className="font-display text-xl font-semibold text-white">{product.name}</h3>
@@ -38,9 +42,6 @@ export const ProductCard = ({
       <GlassButton onClick={() => onAddToCart(product)}>Add to Cart</GlassButton>
       <GlassButton className="bg-cyan-400/20" onClick={() => onGetNow(product)}>
         Get Now
-      </GlassButton>
-      <GlassButton className="bg-transparent" onClick={() => onSelect(product)}>
-        Select
       </GlassButton>
     </div>
   </motion.article>

@@ -10,6 +10,29 @@ const SPECIAL_TOKENS = {
 };
 
 const LETTER_NAMES = new Set('abcdefghijklmnopqrstuvwxyz'.split(''));
+const LETTER_ALIASES = {
+  yes: 's',
+  why: 'y',
+  bee: 'b',
+  sea: 'c',
+  see: 'c',
+  dee: 'd',
+  gee: 'g',
+  jay: 'j',
+  kay: 'k',
+  oh: 'o',
+  pea: 'p',
+  queue: 'q',
+  cue: 'q',
+  are: 'r',
+  tea: 't',
+  you: 'u',
+  vee: 'v',
+  doubleyou: 'w',
+  ex: 'x',
+  zed: 'z',
+  zee: 'z'
+};
 
 export const normalizeTranscript = (value = '') =>
   value
@@ -56,6 +79,13 @@ export const buildLoginValue = (rawValue, { allowSpaces }) => {
 
     if (SPECIAL_TOKENS[token]) {
       output.push(SPECIAL_TOKENS[token]);
+      continue;
+    }
+
+    if (LETTER_ALIASES[token] && tokens.length > 1) {
+      const letter = LETTER_ALIASES[token];
+      output.push(capitalizeNext ? letter.toUpperCase() : letter);
+      capitalizeNext = false;
       continue;
     }
 

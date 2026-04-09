@@ -3,7 +3,6 @@ import { ProductCard } from './ProductCard.jsx';
 export const ProductSection = ({
   section,
   focusedProductId,
-  onSelect,
   onAddToCart,
   onGetNow,
   registerProductRef
@@ -24,7 +23,6 @@ export const ProductSection = ({
           product={product}
           index={index}
           isFocused={focusedProductId === product.id}
-          onSelect={onSelect}
           onAddToCart={onAddToCart}
           onGetNow={onGetNow}
           registerProductRef={registerProductRef}

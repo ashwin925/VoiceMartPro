@@ -35,3 +35,25 @@ export const requestWishlistProduct = async (req, res, next) => {
     next(error);
   }
 };
+
+export const removeWishlistProduct = async (req, res, next) => {
+  try {
+    const { product } = req.body;
+
+    if (!product?.trim()) {
+      throw new AppError('Product name is required.');
+    }
+
+    req.user.wishlistRequests = req.user.wishlistRequests.filter(
+      (item) => item.product.toLowerCase() !== product.trim().toLowerCase()
+    );
+    await req.user.save();
+
+    res.json({
+      message: 'Request removed!',
+      wishlistRequests: req.user.wishlistRequests
+    });
+  } catch (error) {
+    next(error);
+  }
+};

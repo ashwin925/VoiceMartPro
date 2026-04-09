@@ -19,6 +19,7 @@ const validateEmail = (email) => /\S+@\S+\.\S+/.test(email);
 export const lookupUser = async (req, res, next) => {
   try {
     const { username } = req.body;
+    console.info('[VoiceMartz][Auth] lookup request', { username });
 
     if (!username?.trim()) {
       throw new AppError('Username is required.');
@@ -37,21 +38,26 @@ export const lookupUser = async (req, res, next) => {
 
 export const loginUser = async (req, res, next) => {
   try {
-    const { username, password, mode } = req.body;
+    const { email, password, mode } = req.body;
+    console.info('[VoiceMartz][Auth] login attempt', {
+      email,
+      mode,
+      hasPassword: Boolean(password)
+    });
 
-    if (!username?.trim()) {
-      throw new AppError('Username is required.');
+    if (!email?.trim() || !validateEmail(email.trim())) {
+      throw new AppError('A valid email is required.');
     }
 
     if (!password || /\s/.test(password)) {
       throw new AppError('Password is required and cannot contain spaces.');
     }
 
-    const normalizedUsername = username.trim();
-    const user = await User.findOne({ username: normalizedUsername });
+    const normalizedEmail = email.trim().toLowerCase();
+    const user = await User.findOne({ email: normalizedEmail });
 
     if (!user) {
-      throw new AppError('User not found. Please sign up first.', 404);
+      throw new AppError('Account not found for that email. Please sign up first.', 404);
     }
 
     const matches = await comparePassword(password, user.passwordHash);
@@ -78,6 +84,12 @@ export const loginUser = async (req, res, next) => {
 export const registerUser = async (req, res, next) => {
   try {
     const { username, email, password, mode } = req.body;
+    console.info('[VoiceMartz][Auth] register attempt', {
+      username,
+      email,
+      mode,
+      hasPassword: Boolean(password)
+    });
 
     if (!username?.trim()) {
       throw new AppError('Username is required.');

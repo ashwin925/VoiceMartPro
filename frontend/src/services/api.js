@@ -1,6 +1,13 @@
+import { logClientAction, logClientError } from '../utils/debug.js';
+
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 const request = async (path, options = {}) => {
+  logClientAction('API request', {
+    path,
+    method: options.method || 'GET'
+  });
+
   const response = await fetch(`${API_URL}${path}`, {
     headers: {
       'Content-Type': 'application/json',
@@ -13,9 +20,20 @@ const request = async (path, options = {}) => {
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
+    logClientError('API response failed', {
+      path,
+      method: options.method || 'GET',
+      status: response.status,
+      data
+    });
     throw new Error(data.message || 'Request failed.');
   }
 
+  logClientAction('API response ok', {
+    path,
+    method: options.method || 'GET',
+    status: response.status
+  });
   return data;
 };
 
@@ -66,6 +84,12 @@ export const api = {
   requestWishlist: (token, product) =>
     request('/wishlist/request', {
       method: 'POST',
+      token,
+      body: JSON.stringify({ product })
+    }),
+  removeWishlist: (token, product) =>
+    request('/wishlist/request', {
+      method: 'DELETE',
       token,
       body: JSON.stringify({ product })
     }),

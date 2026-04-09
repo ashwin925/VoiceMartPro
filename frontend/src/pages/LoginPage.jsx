@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { useEffect, useRef } from 'react';
 import { GlassButton } from '../components/ui/GlassButton.jsx';
 import { MicButton } from '../components/voice/MicButton.jsx';
 
@@ -7,9 +8,12 @@ export const LoginPage = ({
   loginView,
   loginForm,
   loginActiveField,
+  passwordVisible,
   onViewChange,
   onModeSelect,
   onVoiceShortcut,
+  onFieldFocus,
+  onPasswordVisibilityChange,
   onFieldChange,
   onSubmit,
   listening,
@@ -18,6 +22,23 @@ export const LoginPage = ({
 }) => {
   const isSignUp = loginView === 'signup';
   const voiceMode = mode === 'mode2';
+  const usernameRef = useRef(null);
+  const emailRef = useRef(null);
+  const passwordRef = useRef(null);
+
+  useEffect(() => {
+    if (loginActiveField === 'username') {
+      usernameRef.current?.focus();
+    }
+
+    if (loginActiveField === 'email' && isSignUp) {
+      emailRef.current?.focus();
+    }
+
+    if (loginActiveField === 'password') {
+      passwordRef.current?.focus();
+    }
+  }, [isSignUp, loginActiveField]);
 
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-10">
@@ -120,13 +141,17 @@ export const LoginPage = ({
 
           <div className="mt-8 space-y-5">
             <label className="block">
-              <span className="mb-2 block text-sm font-medium text-slate-100">Username</span>
+              <span className="mb-2 block text-sm font-medium text-slate-100">
+                {isSignUp ? 'Username' : 'Email'}
+              </span>
               <input
-                value={loginForm.username}
-                onChange={(event) => onFieldChange('username', event.target.value)}
-                placeholder='Say "username is" or type here'
+                ref={usernameRef}
+                value={isSignUp ? loginForm.username : loginForm.email}
+                onFocus={() => onFieldFocus(isSignUp ? 'username' : 'email')}
+                onChange={(event) => onFieldChange(isSignUp ? 'username' : 'email', event.target.value)}
+                placeholder={isSignUp ? 'Say "username is" or type here' : 'Say "email is" or type here'}
                 className={`w-full rounded-[1.25rem] border bg-slate-900/60 px-4 py-4 text-white outline-none transition placeholder:text-slate-400 ${
-                  loginActiveField === 'username' ? 'border-cyan-300/60 focus-ring' : 'border-white/10 focus:border-cyan-300/60'
+                  loginActiveField === (isSignUp ? 'username' : 'email') ? 'border-cyan-300/60 focus-ring' : 'border-white/10 focus:border-cyan-300/60'
                 }`}
               />
             </label>
@@ -135,8 +160,10 @@ export const LoginPage = ({
               <label className="block">
                 <span className="mb-2 block text-sm font-medium text-slate-100">Email</span>
                 <input
+                  ref={emailRef}
                   type="email"
                   value={loginForm.email}
+                  onFocus={() => onFieldFocus('email')}
                   onChange={(event) => onFieldChange('email', event.target.value)}
                   placeholder='Say "email is" or type here'
                   className={`w-full rounded-[1.25rem] border bg-slate-900/60 px-4 py-4 text-white outline-none transition placeholder:text-slate-400 ${
@@ -149,8 +176,10 @@ export const LoginPage = ({
             <label className="block">
               <span className="mb-2 block text-sm font-medium text-slate-100">Password</span>
               <input
-                type={mode === 'mode1' ? 'text' : 'password'}
+                ref={passwordRef}
+                type={passwordVisible ? 'text' : 'password'}
                 value={loginForm.password}
+                onFocus={() => onFieldFocus('password')}
                 onChange={(event) => onFieldChange('password', event.target.value.replace(/\s/g, ''))}
                 placeholder='Say "password is" or type here'
                 className={`w-full rounded-[1.25rem] border bg-slate-900/60 px-4 py-4 text-white outline-none transition placeholder:text-slate-400 ${
@@ -163,6 +192,12 @@ export const LoginPage = ({
           <div className="mt-8 flex flex-wrap gap-3">
             <GlassButton onClick={onSubmit}>{isSignUp ? 'Sign Up' : 'Sign In'}</GlassButton>
             <button
+              onClick={() => onPasswordVisibilityChange(!passwordVisible)}
+              className="text-sm font-medium text-cyan-200 transition hover:text-cyan-100"
+            >
+              {passwordVisible ? 'Hide Password' : 'Show Password'}
+            </button>
+            <button
               onClick={() => onViewChange(isSignUp ? 'signin' : 'signup')}
               className="text-sm font-medium text-cyan-200 transition hover:text-cyan-100"
             >
@@ -173,7 +208,7 @@ export const LoginPage = ({
           <div className="mt-8 rounded-[1.75rem] border border-white/10 bg-white/5 p-5 text-sm leading-7 text-slate-200">
             <div className="text-xs uppercase tracking-[0.24em] text-cyan-200">Voice guidance</div>
             <div className="mt-2">
-              Say {voiceMode ? '"username is", "email is", "password is", "delete", "change form", "sign up", "sign in", or "refresh".' : '"voice mode" to begin hands-free input, or stay in normal mode and type.'}
+              Say {voiceMode ? '"username is", "email is", "password is", "delete", "remove", "show", "hide", "change form", "sign up", "sign in", or "refresh".' : '"voice mode" to begin hands-free input, or stay in normal mode and type.'}
             </div>
             <div className="mt-3 text-slate-100">{feedback}</div>
           </div>

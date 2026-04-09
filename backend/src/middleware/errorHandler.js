@@ -7,7 +7,11 @@ export const errorHandler = (error, _req, res, _next) => {
   const message = error.message || 'Something went wrong.';
 
   if (process.env.NODE_ENV !== 'production') {
-    console.error(error);
+    console.error('[VoiceMartz][API Error]', {
+      message,
+      status,
+      stack: error.stack
+    });
   }
 
   res.status(status).json({

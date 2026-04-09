@@ -12,6 +12,8 @@
   --line: 255 255 255 / 0.12;
   --text-scale: 1;
   --font-weight-ui: 500;
+  --text-main: 255 255 255;
+  --shadow-main: 15 23 42 / 0.35;
 }
 
 html {
@@ -25,7 +27,7 @@ body {
     radial-gradient(circle at top left, rgba(34, 211, 238, 0.22), transparent 28%),
     radial-gradient(circle at top right, rgba(244, 114, 182, 0.2), transparent 25%),
     linear-gradient(135deg, rgb(var(--bg-primary)), rgb(var(--bg-secondary)));
-  color: white;
+  color: rgb(var(--text-main));
   font-family: 'DM Sans', sans-serif;
   font-size: calc(16px * var(--text-scale));
   font-weight: var(--font-weight-ui);
@@ -43,7 +45,7 @@ body {
   backdrop-filter: blur(24px);
   background: rgba(var(--panel));
   border: 1px solid rgba(var(--line));
-  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.35);
+  box-shadow: 0 24px 70px rgba(var(--shadow-main));
 }
 
 .glass-panel-strong {

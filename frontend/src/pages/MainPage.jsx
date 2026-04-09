@@ -40,7 +40,7 @@ const CartContent = ({ items, onClose, onProceed, summary }) => (
   </div>
 );
 
-const WishlistContent = ({ requests, input, onInputChange, onSubmit, onClose }) => (
+const WishlistContent = ({ requests, input, onInputChange, onSubmit, onRemove, onClose }) => (
   <div className="space-y-5">
     <div className="flex flex-col gap-3 md:flex-row">
       <input
@@ -57,8 +57,11 @@ const WishlistContent = ({ requests, input, onInputChange, onSubmit, onClose }) 
     <div className="grid gap-3">
       {requests.length ? (
         requests.map((request, index) => (
-          <div key={`${request.product}-${index}`} className="rounded-[1.5rem] border border-white/10 bg-white/5 px-4 py-3 text-slate-100">
-            {request.product}
+          <div key={`${request.product}-${index}`} className="flex items-center justify-between rounded-[1.5rem] border border-white/10 bg-white/5 px-4 py-3 text-slate-100">
+            <span>{request.product}</span>
+            <GlassButton className="bg-transparent px-3 py-2 text-xs" onClick={() => onRemove(request.product)}>
+              Remove
+            </GlassButton>
           </div>
         ))
       ) : (
@@ -145,7 +148,6 @@ export const MainPage = ({
   products,
   focusedProductId,
   registerProductRef,
-  onSelectProduct,
   onAddToCart,
   onGetNow,
   currentMode,
@@ -167,6 +169,7 @@ export const MainPage = ({
   wishlistInput,
   onWishlistInputChange,
   onWishlistSubmit,
+  onWishlistRemove,
   chatInput,
   onChatInputChange,
   onChatSubmit,
@@ -182,24 +185,27 @@ export const MainPage = ({
   onSystemTextChange,
   onSystemWeightChange,
   onCloseOverlay,
-  searchResult
+  searchResult,
+  helpOpen
 }) => (
   <div className="mx-auto max-w-7xl px-4 py-6 md:px-6 md:py-8">
-    <Navbar
-      searchQuery={searchQuery}
-      onSearchChange={onSearchChange}
-      onOpenCart={onOpenCart}
-      onOpenGetNow={onOpenGetNow}
-      onOpenWishlist={onOpenWishlist}
-    />
+    <div className="sticky top-0 z-30 space-y-4 pb-4">
+      <Navbar
+        searchQuery={searchQuery}
+        onSearchChange={onSearchChange}
+        onOpenCart={onOpenCart}
+        onOpenGetNow={onOpenGetNow}
+        onOpenWishlist={onOpenWishlist}
+      />
 
-    <VoiceStatus
-      currentMode={currentMode}
-      activePage={activePage}
-      lastCommand={lastCommand}
-      feedback={voiceFeedback}
-      listening={listening}
-    />
+      <VoiceStatus
+        currentMode={currentMode}
+        activePage={activePage}
+        lastCommand={lastCommand}
+        feedback={voiceFeedback}
+        listening={listening}
+      />
+    </div>
 
     <div className="mb-8 grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
       <div className="glass-panel rounded-[2rem] p-6">
@@ -225,7 +231,6 @@ export const MainPage = ({
         section={section}
         focusedProductId={focusedProductId}
         registerProductRef={registerProductRef}
-        onSelect={onSelectProduct}
         onAddToCart={onAddToCart}
         onGetNow={onGetNow}
       />
@@ -272,6 +277,7 @@ export const MainPage = ({
         input={wishlistInput}
         onInputChange={onWishlistInputChange}
         onSubmit={onWishlistSubmit}
+        onRemove={onWishlistRemove}
         onClose={() => onCloseOverlay('wishlist')}
       />
     </OverlayPage>
@@ -299,6 +305,10 @@ export const MainPage = ({
         onWeightChange={onSystemWeightChange}
         onClose={() => onCloseOverlay('system')}
       />
+    </OverlayPage>
+
+    <OverlayPage open={helpOpen} title="Help" subtitle='Say "exit" to return to the main page.'>
+      <CommandList />
     </OverlayPage>
   </div>
 );
